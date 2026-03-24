@@ -1,0 +1,13 @@
+yt-dlp
+pydub
+moviepy
+google-api-python-client
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
+requests
+openai
+google-genai
+cohere
+flask>=3.0
+python-dotenv>=1.0

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lofi YouTube Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0e14;
+      --panel: #1a1823;
+      --border: #2d2a38;
+      --text: #e8e4f0;
+      --muted: #8b8498;
+      --accent: #c4a7e7;
+      --accent-dim: #6e5a8a;
+      --ok: #9ece6a;
+      --err: #f7768e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      background-image:
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(196, 167, 231, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(110, 90, 138, 0.15), transparent);
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+    }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.5; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+    input[type="text"],
+    input[type="url"],
+    select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #12101a;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .row { margin-bottom: 1.1rem; }
+    .row:last-child { margin-bottom: 0; }
+    .sources {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .sources label.opt {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      text-transform: none;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .sources input { accent-color: var(--accent); }
+    label.opt-inline {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      cursor: pointer;
+      text-transform: none;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+    label.opt-inline input { margin-top: 0.2rem; accent-color: var(--accent); flex-shrink: 0; }
+    .hidden { display: none !important; }
+    button.primary {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.85rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6e5a8a, #c4a7e7);
+      color: #0f0e14;
+      cursor: pointer;
+    }
+    button.primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.4; }
+    #log {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      line-height: 1.55;
+      background: #12101a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #b8b3c4;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.75rem;
+    }
+    .status-pill.running { background: rgba(196, 167, 231, 0.2); color: var(--accent); }
+    .status-pill.done { background: rgba(158, 206, 106, 0.2); color: var(--ok); }
+    .status-pill.error { background: rgba(247, 118, 142, 0.15); color: var(--err); }
+    .status-pill.queued { background: rgba(139, 132, 152, 0.2); color: var(--muted); }
+    a.result { color: var(--accent); font-weight: 600; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Lofi YouTube Studio</h1>
+    <p class="sub">
+      Download or upload a track → lofi processing (<code>debug_lofi.py</code>) → Cohere captions →
+      Gemini or Freepik cover → video → YouTube upload. Run the server on your Mac; OAuth opens locally.
+    </p>
+
+    <form id="f" class="card" enctype="multipart/form-data">
+      <div class="row">
+        <label for="song_name">Song name</label>
+        <input type="text" id="song_name" name="song_name" placeholder="e.g. Blinding Lights" required />
+        <p class="hint">Used for Cohere metadata and the cover image prompt.</p>
+      </div>
+
+      <div class="row">
+        <label>Audio source</label>
+        <div class="sources">
+          <label class="opt"><input type="radio" name="source_type" value="youtube" checked /> YouTube link</label>
+          <label class="opt"><input type="radio" name="source_type" value="upload" /> Upload file</label>
+        </div>
+      </div>
+
+      <div class="row" id="row-yt">
+        <label for="youtube_url">YouTube URL</label>
+        <input type="url" id="youtube_url" name="youtube_url" placeholder="https://www.youtube.com/watch?v=…" />
+      </div>
+
+      <div class="row hidden" id="row-file">
+        <label for="audio_file">Audio file</label>
+        <input type="file" id="audio_file" name="audio_file" accept=".mp3,.wav,.m4a,.flac,.ogg,.webm,audio/*" />
+        <p class="hint">MP3, WAV, M4A, FLAC, OGG, WebM — converted to <code>original.mp3</code> via ffmpeg.</p>
+      </div>
+
+      <div class="row">
+        <label for="privacy">YouTube visibility</label>
+        <select id="privacy" name="privacy">
+          <option value="public">Public</option>
+          <option value="unlisted">Unlisted</option>
+          <option value="private">Private</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="client_secrets_path">YouTube OAuth client (another channel)</label>
+        <input type="text" id="client_secrets_path" name="client_secrets_path" placeholder="client_secrets.json" />
+        <p class="hint">
+          Default: <code>client_secrets.json</code> in the project folder. For a <strong>different channel</strong>,
+          create another <em>Desktop</em> OAuth client in Google Cloud, download the JSON, and either enter its path
+          or upload it below. Each file gets its own saved token under <code>assets/oauth/</code>.
+        </p>
+      </div>
+
+      <div class="row">
+        <label for="client_secrets_file">Upload OAuth JSON (optional)</label>
+        <input type="file" id="client_secrets_file" name="client_secrets_file" accept=".json,application/json" />
+        <p class="hint">If set, this overrides the path above. Sign in with the Google account that owns the target channel.</p>
+      </div>
+
+      <div class="row">
+        <label class="opt-inline">
+          <input type="checkbox" id="dry_run" name="dry_run" value="1" />
+          <span><strong>Dry run</strong> — build audio, captions, cover image, and video on disk, but <strong>do not upload</strong> to YouTube. OAuth client file is not required.</span>
+        </label>
+      </div>
+
+      <button type="submit" class="primary" id="btn">Run full pipeline</button>
+    </form>
+
+    <div class="card hidden" id="progress">
+      <span class="status-pill queued" id="pill">Queued</span>
+      <div id="log"></div>
+      <p id="result" class="hidden" style="margin-top:1rem;"></p>
+    </div>
+  </div>
+
+  <script>
+    const f = document.getElementById("f");
+    const rowYt = document.getElementById("row-yt");
+    const rowFile = document.getElementById("row-file");
+    const progress = document.getElementById("progress");
+    const logEl = document.getElementById("log");
+    const pill = document.getElementById("pill");
+    const result = document.getElementById("result");
+    const btn = document.getElementById("btn");
+    const dryRunCb = document.getElementById("dry_run");
+
+    dryRunCb.addEventListener("change", () => {
+      btn.textContent = dryRunCb.checked ? "Run pipeline (dry run)" : "Run full pipeline";
+    });
+
+    document.querySelectorAll('input[name="source_type"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        const u = document.querySelector('input[name="source_type"]:checked').value === "upload";
+        rowYt.classList.toggle("hidden", u);
+        rowFile.classList.toggle("hidden", !u);
+      });
+    });
+
+    function setPill(status) {
+      pill.className = "status-pill " + (status || "queued");
+      pill.textContent = status || "queued";
+    }
+
+    let pollTimer;
+    async function poll(jobId) {
+      const r = await fetch("/api/status/" + jobId);
+      const j = await r.json();
+      if (j.error && !j.status) {
+        logEl.textContent += "\n[api] " + j.error;
+        setPill("error");
+        btn.disabled = false;
+        clearInterval(pollTimer);
+        return;
+      }
+      logEl.textContent = (j.logs || []).join("\n");
+      logEl.scrollTop = logEl.scrollHeight;
+      setPill(j.status);
+      if (j.status === "done") {
+        result.classList.remove("hidden");
+        if (j.dry_run && j.local_video_path) {
+          result.innerHTML =
+            '<strong>Dry run complete.</strong> Video saved on disk:<br><code style="font-size:0.85rem;word-break:break-all;">' +
+            j.local_video_path +
+            "</code><br><span class=\"hint\" style=\"display:inline-block;margin-top:0.5rem;\">Captions: <code>assets/captions/video_caption.json</code> · Cover: <code>assets/image/song_image.jpg</code></span>";
+        } else if (j.video_url) {
+          result.innerHTML = 'Uploaded: <a class="result" href="' + j.video_url + '" target="_blank" rel="noopener">' + j.video_url + "</a>";
+        } else {
+          result.innerHTML = "<strong>Done.</strong>";
+        }
+        btn.disabled = false;
+        clearInterval(pollTimer);
+      } else if (j.status === "error") {
+        result.classList.remove("hidden");
+        result.innerHTML = '<span style="color:var(--err)">' + (j.error || "Unknown error") + "</span>";
+        btn.disabled = false;
+        clearInterval(pollTimer);
+      }
+    }
+
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      result.classList.add("hidden");
+      result.innerHTML = "";
+      progress.classList.remove("hidden");
+      logEl.textContent = "";
+      setPill("queued");
+      btn.disabled = true;
+
+      const fd = new FormData(f);
+      const src = fd.get("source_type");
+      if (src === "youtube") fd.delete("audio_file");
+      if (src === "upload") {
+        fd.delete("youtube_url");
+        const af = document.getElementById("audio_file").files[0];
+        if (!af) {
+          alert("Choose an audio file.");
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch("/api/start", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          logEl.textContent = data.error || res.statusText;
+          setPill("error");
+          btn.disabled = false;
+          return;
+        }
+        pollTimer = setInterval(() => poll(data.job_id), 1200);
+        poll(data.job_id);
+      } catch (err) {
+        logEl.textContent = String(err);
+        setPill("error");
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

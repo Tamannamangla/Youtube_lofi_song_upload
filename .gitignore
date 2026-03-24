@@ -1,0 +1,16 @@
+.env
+.DS_Store
+__pycache__/
+*.pyc
+uploads/in_*
+new_venv/
+venv/
+assets/oauth/token_*.json
+client_secrets.json
+uploads/oauth_client_*.json
+assets/audio/*.mp3
+assets/video/*.mp4
+assets/image/*.jpg
+assets/image/*.jpeg
+assets/captions/video_caption.json
+assets/captions/video_caption.txt
