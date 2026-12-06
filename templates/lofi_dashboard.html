@@ -5,20 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Lofi YouTube Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0d14;
-      --panel: #131722;
-      --panel-2: #191f2e;
-      --border: #262e42;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #a78bfa;
-      --accent-2: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #f43f5e;
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-2: #f4f1ec;
+      --border: #e6e0d6;
+      --border-strong: #d5cdc0;
+      --text: #1c1917;
+      --muted: #6b655e;
+      --primary: #c2410c;
+      --primary-hover: #9a3412;
+      --primary-soft: #fff3eb;
+      --primary-border: #fdba74;
+      --secondary: #d97706;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --ok-border: #86efac;
+      --err: #be123c;
+      --err-soft: #ffe4e6;
+      --err-border: #fda4af;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px rgba(28, 25, 23, 0.04);
     }
 
     * { box-sizing: border-box; }
@@ -26,13 +34,14 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       background-image:
-        radial-gradient(ellipse 90% 60% at 15% -10%, rgba(167, 139, 250, 0.14), transparent),
-        radial-gradient(ellipse 70% 50% at 90% 100%, rgba(56, 189, 248, 0.10), transparent);
-      padding: 28px 20px 56px;
+        radial-gradient(ellipse 80% 50% at 10% 0%, rgba(234, 88, 12, 0.06), transparent),
+        radial-gradient(ellipse 65% 45% at 92% 100%, rgba(217, 119, 6, 0.06), transparent);
+      padding: 30px 20px 60px;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
@@ -47,23 +56,26 @@
       justify-content: space-between;
       gap: 14px;
       margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+      box-shadow: 0 4px 12px rgba(194, 65, 12, 0.22);
       display: grid;
       place-items: center;
       font-size: 1.25rem;
-      color: #0b0d14;
+      color: #ffffff;
       font-weight: 700;
       flex-shrink: 0;
     }
@@ -73,6 +85,7 @@
       font-size: 1.5rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--text);
     }
 
     .subtitle {
@@ -82,19 +95,19 @@
     }
 
     .env-badge {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
       font-size: 0.78rem;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 20px;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 22px;
       align-items: start;
     }
 
@@ -103,16 +116,18 @@
     }
 
     .card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
     }
 
     .card-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin: 0 0 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 18px;
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -123,40 +138,42 @@
 
     label.lbl {
       display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.75rem;
+      font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
 
     input[type="text"],
     input[type="url"],
     select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 10px 13px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
 
     input[type="text"]:focus,
     input[type="url"]:focus,
     select:focus {
-      border-color: var(--accent);
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.12);
     }
 
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: var(--panel-2);
+      background: var(--surface-2);
       padding: 4px;
       border-radius: 11px;
       border: 1px solid var(--border);
@@ -172,30 +189,32 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
     }
 
     .seg-btn.active {
-      background: var(--accent);
-      color: #0b0d14;
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
     }
 
     .dropzone {
-      border: 1.5px dashed var(--border);
+      border: 1.5px dashed var(--border-strong);
       border-radius: 12px;
       padding: 20px 14px;
       text-align: center;
-      background: var(--panel-2);
+      background: var(--surface-2);
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
     }
 
+    .dropzone:hover,
     .dropzone.dragover {
-      border-color: var(--accent);
-      background: rgba(167, 139, 250, 0.08);
+      border-color: var(--primary);
+      background: var(--primary-soft);
     }
 
-    .dropzone strong { color: var(--accent); }
+    .dropzone strong { color: var(--primary); }
     .dropzone p { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
 
     .hint {
@@ -205,9 +224,19 @@
       line-height: 1.45;
     }
 
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--text);
+    }
+
     details.advanced {
       border: 1px solid var(--border);
-      background: var(--panel-2);
+      background: var(--surface-2);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 16px;
@@ -215,7 +244,7 @@
 
     details.advanced summary {
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--text);
       list-style: none;
@@ -237,14 +266,17 @@
       padding: 12px 14px;
       border-radius: 11px;
       border: 1px solid var(--border);
-      background: var(--panel-2);
-      margin-bottom: 16px;
+      background: var(--surface-2);
+      margin-bottom: 18px;
       cursor: pointer;
+      transition: border-color 0.15s;
     }
+
+    .toggle-row:hover { border-color: var(--border-strong); }
 
     .toggle-row input {
       margin-top: 3px;
-      accent-color: var(--accent);
+      accent-color: var(--primary);
       flex-shrink: 0;
     }
 
@@ -254,13 +286,14 @@
     }
 
     .alert {
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 10px;
       font-size: 0.85rem;
       margin-bottom: 14px;
-      border: 1px solid rgba(244, 63, 94, 0.4);
-      background: rgba(244, 63, 94, 0.12);
-      color: #fda4af;
+      border: 1px solid var(--err-border);
+      background: var(--err-soft);
+      color: var(--err);
+      font-weight: 500;
     }
 
     button.primary {
@@ -268,23 +301,31 @@
       padding: 12px 16px;
       border: none;
       border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #0b0d14;
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+      color: #ffffff;
       font-family: inherit;
       font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
+      box-shadow: 0 4px 14px rgba(194, 65, 12, 0.22);
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
     }
 
-    button.primary:hover:not(:disabled) { opacity: 0.92; }
-    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #9a3412, #c2410c);
+      box-shadow: 0 6px 16px rgba(194, 65, 12, 0.28);
+    }
+
+    button.primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
 
     .hidden { display: none !important; }
 
-    /* Pipeline Stepper */
     .status-pill {
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 700;
@@ -292,11 +333,11 @@
       letter-spacing: 0.05em;
     }
 
-    .status-pill.idle { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
-    .status-pill.queued { background: rgba(148, 163, 184, 0.18); color: var(--text); }
-    .status-pill.running { background: rgba(167, 139, 250, 0.2); color: var(--accent); }
-    .status-pill.done { background: rgba(34, 197, 94, 0.18); color: var(--ok); }
-    .status-pill.error { background: rgba(244, 63, 94, 0.18); color: var(--err); }
+    .status-pill.idle { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .status-pill.queued { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .status-pill.running { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .status-pill.done { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .status-pill.error { background: var(--err-soft); color: var(--err); border: 1px solid var(--err-border); }
 
     .stepper {
       display: grid;
@@ -310,65 +351,70 @@
       gap: 10px;
       padding: 9px 12px;
       border-radius: 10px;
-      background: var(--panel-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       font-size: 0.86rem;
       color: var(--muted);
+      font-weight: 500;
     }
 
     .step .dot {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
       display: grid;
       place-items: center;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
+      color: var(--muted);
       flex-shrink: 0;
     }
 
     .step.active {
-      border-color: var(--accent);
-      color: var(--text);
-      background: rgba(167, 139, 250, 0.08);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
     }
 
     .step.active .dot {
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     .step.done {
-      border-color: rgba(34, 197, 94, 0.35);
-      color: var(--text);
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 600;
     }
 
     .step.done .dot {
       background: var(--ok);
       border-color: var(--ok);
-      color: #0b0d14;
+      color: #ffffff;
     }
 
-    .step.skipped {
-      opacity: 0.55;
-    }
+    .step.skipped { opacity: 0.55; }
 
     .step.error {
-      border-color: var(--err);
-      color: #fda4af;
+      border-color: var(--err-border);
+      background: var(--err-soft);
+      color: var(--err);
     }
 
     .step.error .dot {
       background: var(--err);
       border-color: var(--err);
-      color: #fff;
+      color: #ffffff;
     }
 
     .preview-box {
       border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--panel-2);
+      background: var(--surface-2);
       padding: 14px;
       margin-bottom: 14px;
     }
@@ -377,16 +423,17 @@
     .preview-box video {
       width: 100%;
       border-radius: 8px;
-      background: #06070c;
+      background: #1c1917;
       max-height: 220px;
       object-fit: cover;
       display: block;
     }
 
     .meta-title {
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.92rem;
       margin: 0 0 6px;
+      color: var(--text);
     }
 
     .meta-desc {
@@ -401,16 +448,18 @@
     .result-banner {
       padding: 12px 14px;
       border-radius: 11px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
       font-size: 0.88rem;
+      font-weight: 600;
       margin-bottom: 14px;
       word-break: break-word;
     }
 
     .result-banner a {
-      color: var(--accent-2);
-      font-weight: 600;
+      color: var(--primary);
+      font-weight: 700;
     }
 
     .log-header {
@@ -418,28 +467,34 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 600;
+      letter-spacing: 0.06em;
+      font-weight: 700;
     }
 
     .copy-btn {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       color: var(--text);
-      border-radius: 6px;
-      padding: 3px 8px;
+      border-radius: 7px;
+      padding: 4px 10px;
       font-size: 0.74rem;
+      font-weight: 600;
       cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     #log {
       font-family: "JetBrains Mono", monospace;
       font-size: 0.75rem;
       line-height: 1.55;
-      background: #0a0c12;
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -447,7 +502,7 @@
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-word;
-      color: #cbd5e1;
+      color: #44403c;
       margin: 0;
     }
   </style>
@@ -462,7 +517,7 @@
           <p class="subtitle">Audio → Slowed + Reverb Lofi → AI Captions &amp; Cover → MP4 → YouTube</p>
         </div>
       </div>
-      <div class="env-badge">Pipeline Studio · Local &amp; Cloud Ready</div>
+      <div class="env-badge">Warm Studio · Local &amp; Cloud Ready</div>
     </header>
 
     <div class="grid">
@@ -566,7 +621,7 @@
           <img id="coverPreview" class="hidden" alt="Generated cover art" />
           <video id="videoPreview" class="hidden" controls style="margin-top:10px;"></video>
           <div style="margin-top:8px;">
-            <a id="downloadVideoLink" class="hidden" download="lofi_video.mp4" style="color:var(--accent-2);font-size:0.84rem;font-weight:600;text-decoration:none;">Download rendered MP4</a>
+            <a id="downloadVideoLink" class="hidden" download="lofi_video.mp4" style="color:var(--primary);font-size:0.84rem;font-weight:700;text-decoration:none;">Download rendered MP4</a>
           </div>
         </div>
 
