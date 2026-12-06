@@ -1,33 +1,41 @@
-# YouTube Lofi Bot
+# Lofi YouTube Studio
 
-## Web UI (easiest)
+Automated lofi music video generator and YouTube uploader with a modern web dashboard.
 
-1. **Install** [FFmpeg](https://ffmpeg.org/) and ensure it’s on your `PATH`.
-2. **Python deps:** `source new_venv/bin/activate` then `pip install -r requirements.txt`
-3. **Secrets:** copy `.env.example` → `.env` and set at least:
-   - `COHERE_API_KEY` — captions
-   - `GEMINI_API_KEY` and/or `FREEPIK_API_KEY` — cover art (Gemini is tried first)
-4. **YouTube:** place Google Cloud **Desktop** OAuth JSON as `client_secrets.json` in this folder (or upload/select another JSON in the UI).
-5. **Run:** `python web_app.py` → open **http://127.0.0.1:5050**
+## Pipeline
 
-The UI can **paste a YouTube URL** or **upload an audio file**, enter the **song name**, optionally **another `client_secrets.json`** (different GCP OAuth client) for a **different channel**, then run the full pipeline.  
-On first upload with a given OAuth file, a browser window opens for Google sign-in; tokens are stored under `assets/oauth/`.
+1. **Audio**: Download via `yt-dlp` or upload MP3/WAV/M4A/FLAC/OGG/WebM (converted via `ffmpeg`)
+2. **Lofi FX**: Slowed + reverb processing (`debug_lofi.py`)
+3. **Metadata**: Title, description, and tags via Cohere (`caption_create.py`)
+4. **Cover Art**: Generated via Gemini or Freepik (`image_gen.py`)
+5. **Video**: Rendered to MP4 with MoviePy (`video_create.py`)
+6. **Upload**: Uploaded to YouTube via YouTube Data API v3 (`youtube_upload.py`)
 
-**Dry run:** check **Dry run** in the UI to run everything except YouTube (no OAuth file needed). Outputs go to `assets/audio/lofi.mp3`, `assets/captions/video_caption.json`, `assets/image/song_image.jpg`, and `assets/video/lofi_video.mp4`.
+## Run Locally
 
-**Uploads:** Files **under 128 MB** use a **single-request** upload (avoids a common httplib2 + resumable “missing Location” error). Larger files use **resumable** chunks. Tune with `YOUTUBE_UPLOAD_HTTP_TIMEOUT` (seconds, default 7200), `YOUTUBE_UPLOAD_CHUNK_BYTES`, and `YOUTUBE_RESUMABLE_MIN_MB` (default `128` — above this size, resumable mode is used first).
+Requires Python 3.10+ and `ffmpeg` installed (`brew install ffmpeg` on macOS).
 
-## CLI
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env  # add COHERE_API_KEY, GEMINI_API_KEY / FREEPIK_API_KEY
+python web_app.py
+```
 
-`python main.py` — uses `debug_lofi.process_file_to_lofi` for audio (same chain as the web app).
+Open `http://127.0.0.1:5050` in your browser.
 
-## Project layout
+## Deploying to Cloud (Render / Railway / Fly.io)
 
-| Piece | Role |
-|--------|------|
-| `debug_lofi.py` | Full lofi effect chain |
-| `download_song.py` | `yt-dlp` → `original.mp3` |
-| `caption_create.py` | Cohere → `video_caption.json` |
-| `image_gen.py` | Gemini (if key set) else Freepik |
-| `video_create.py` | Still image + `lofi.mp3` → MP4 |
-| `youtube_upload.py` | OAuth + upload |
+Because this pipeline uses **`ffmpeg`**, **MoviePy**, and long-running background video rendering, deploy it as a **Docker container service** (not serverless like Vercel):
+
+- **Render** (easiest):
+  1. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Web Service** → connect `Tamannamangla/Youtube_lofi_song_upload`.
+  2. Render detects `render.yaml` / `Dockerfile` automatically (includes `ffmpeg`).
+  3. Add your `.env` keys (`COHERE_API_KEY`, `GEMINI_API_KEY`, `FREEPIK_API_KEY`) under **Environment**.
+- **Railway**:
+  1. New Project → **Deploy from GitHub repo** → Railway builds `Dockerfile` automatically and injects `$PORT`.
+- **Important Note on YouTube Upload OAuth**:
+  - `youtube_upload.py` uses `InstalledAppFlow.run_local_server()` (a Desktop OAuth flow that opens `http://localhost` on the machine running the server).
+  - In **Dry Run** mode, cloud deployments generate audio, captions, cover art, and downloadable MP4s out of the box.
+  - To upload directly to YouTube from a cloud server, either switch `youtube_upload.py` to a **Web application** OAuth callback flow or generate your refresh token locally once and mount/upload `assets/oauth/token_*.json`.

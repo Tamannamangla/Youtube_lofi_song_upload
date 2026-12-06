@@ -5,255 +5,692 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Lofi YouTube Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f0e14;
-      --panel: #1a1823;
-      --border: #2d2a38;
-      --text: #e8e4f0;
-      --muted: #8b8498;
-      --accent: #c4a7e7;
-      --accent-dim: #6e5a8a;
-      --ok: #9ece6a;
-      --err: #f7768e;
+      --bg: #0b0d14;
+      --panel: #131722;
+      --panel-2: #191f2e;
+      --border: #262e42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #a78bfa;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #f43f5e;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "DM Sans", system-ui, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       background-image:
-        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(196, 167, 231, 0.12), transparent),
-        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(110, 90, 138, 0.15), transparent);
+        radial-gradient(ellipse 90% 60% at 15% -10%, rgba(167, 139, 250, 0.14), transparent),
+        radial-gradient(ellipse 70% 50% at 90% 100%, rgba(56, 189, 248, 0.10), transparent);
+      padding: 28px 20px 56px;
     }
-    .wrap { max-width: 640px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      color: #0b0d14;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
     h1 {
-      font-size: 1.65rem;
+      margin: 0;
+      font-size: 1.5rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      margin: 0 0 0.35rem;
     }
-    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.5; }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .env-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.35rem 1.5rem;
-      margin-bottom: 1.25rem;
+      border-radius: 16px;
+      padding: 22px;
     }
-    label {
-      display: block;
-      font-size: 0.8rem;
+
+    .card-title {
+      font-size: 0.95rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 0.45rem;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
+
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label.lbl {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
     input[type="text"],
     input[type="url"],
     select {
       width: 100%;
-      padding: 0.65rem 0.85rem;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: #12101a;
+      background: var(--panel-2);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
     }
-    input[type="file"] {
-      width: 100%;
-      font-size: 0.85rem;
+
+    input[type="text"]:focus,
+    input[type="url"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
       color: var(--muted);
-    }
-    .row { margin-bottom: 1.1rem; }
-    .row:last-child { margin-bottom: 0; }
-    .sources {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    .sources label.opt {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      text-transform: none;
-      font-weight: 500;
-      letter-spacing: 0;
-      color: var(--text);
-      font-size: 0.95rem;
+      transition: background 0.15s, color 0.15s;
     }
-    .sources input { accent-color: var(--accent); }
-    label.opt-inline {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #0b0d14;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      background: var(--panel-2);
       cursor: pointer;
-      text-transform: none;
-      font-weight: 500;
-      letter-spacing: 0;
-      color: var(--text);
-      font-size: 0.95rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(167, 139, 250, 0.08);
+    }
+
+    .dropzone strong { color: var(--accent); }
+    .dropzone p { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 5px;
       line-height: 1.45;
     }
-    label.opt-inline input { margin-top: 0.2rem; accent-color: var(--accent); flex-shrink: 0; }
-    .hidden { display: none !important; }
-    button.primary {
-      width: 100%;
-      margin-top: 0.5rem;
-      padding: 0.85rem 1rem;
-      font-size: 1rem;
+
+    details.advanced {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    details.advanced summary {
+      cursor: pointer;
+      font-size: 0.85rem;
       font-weight: 600;
-      font-family: inherit;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #6e5a8a, #c4a7e7);
-      color: #0f0e14;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.advanced[open] summary {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      margin-bottom: 16px;
       cursor: pointer;
     }
-    button.primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+
+    .toggle-row input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
     }
-    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; line-height: 1.4; }
+
+    .toggle-row span {
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+    }
+
+    button.primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0d14;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button.primary:hover:not(:disabled) { opacity: 0.92; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+
+    /* Pipeline Stepper */
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-pill.idle { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+    .status-pill.queued { background: rgba(148, 163, 184, 0.18); color: var(--text); }
+    .status-pill.running { background: rgba(167, 139, 250, 0.2); color: var(--accent); }
+    .status-pill.done { background: rgba(34, 197, 94, 0.18); color: var(--ok); }
+    .status-pill.error { background: rgba(244, 63, 94, 0.18); color: var(--err); }
+
+    .stepper {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .step .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(167, 139, 250, 0.08);
+    }
+
+    .step.active .dot {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .step.done {
+      border-color: rgba(34, 197, 94, 0.35);
+      color: var(--text);
+    }
+
+    .step.done .dot {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #0b0d14;
+    }
+
+    .step.skipped {
+      opacity: 0.55;
+    }
+
+    .step.error {
+      border-color: var(--err);
+      color: #fda4af;
+    }
+
+    .step.error .dot {
+      background: var(--err);
+      border-color: var(--err);
+      color: #fff;
+    }
+
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-2);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .preview-box img,
+    .preview-box video {
+      width: 100%;
+      border-radius: 8px;
+      background: #06070c;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .meta-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin: 0 0 6px;
+    }
+
+    .meta-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0;
+      white-space: pre-line;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    .result-banner {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+
+    .result-banner a {
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
     #log {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       line-height: 1.55;
-      background: #12101a;
+      background: #0a0c12;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 1rem;
-      max-height: 280px;
+      padding: 12px;
+      height: 190px;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-word;
-      color: #b8b3c4;
+      color: #cbd5e1;
+      margin: 0;
     }
-    .status-pill {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.75rem;
-    }
-    .status-pill.running { background: rgba(196, 167, 231, 0.2); color: var(--accent); }
-    .status-pill.done { background: rgba(158, 206, 106, 0.2); color: var(--ok); }
-    .status-pill.error { background: rgba(247, 118, 142, 0.15); color: var(--err); }
-    .status-pill.queued { background: rgba(139, 132, 152, 0.2); color: var(--muted); }
-    a.result { color: var(--accent); font-weight: 600; word-break: break-all; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Lofi YouTube Studio</h1>
-    <p class="sub">
-      Download or upload a track → lofi processing (<code>debug_lofi.py</code>) → Cohere captions →
-      Gemini or Freepik cover → video → YouTube upload. Run the server on your Mac; OAuth opens locally.
-    </p>
-
-    <form id="f" class="card" enctype="multipart/form-data">
-      <div class="row">
-        <label for="song_name">Song name</label>
-        <input type="text" id="song_name" name="song_name" placeholder="e.g. Blinding Lights" required />
-        <p class="hint">Used for Cohere metadata and the cover image prompt.</p>
-      </div>
-
-      <div class="row">
-        <label>Audio source</label>
-        <div class="sources">
-          <label class="opt"><input type="radio" name="source_type" value="youtube" checked /> YouTube link</label>
-          <label class="opt"><input type="radio" name="source_type" value="upload" /> Upload file</label>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">♫</div>
+        <div>
+          <h1>Lofi YouTube Studio</h1>
+          <p class="subtitle">Audio → Slowed + Reverb Lofi → AI Captions &amp; Cover → MP4 → YouTube</p>
         </div>
       </div>
+      <div class="env-badge">Pipeline Studio · Local &amp; Cloud Ready</div>
+    </header>
 
-      <div class="row" id="row-yt">
-        <label for="youtube_url">YouTube URL</label>
-        <input type="url" id="youtube_url" name="youtube_url" placeholder="https://www.youtube.com/watch?v=…" />
-      </div>
+    <div class="grid">
+      <form id="f" class="card" enctype="multipart/form-data" novalidate>
+        <h2 class="card-title">Track &amp; Upload Settings</h2>
 
-      <div class="row hidden" id="row-file">
-        <label for="audio_file">Audio file</label>
-        <input type="file" id="audio_file" name="audio_file" accept=".mp3,.wav,.m4a,.flac,.ogg,.webm,audio/*" />
-        <p class="hint">MP3, WAV, M4A, FLAC, OGG, WebM — converted to <code>original.mp3</code> via ffmpeg.</p>
-      </div>
+        <div id="formError" class="alert hidden"></div>
 
-      <div class="row">
-        <label for="privacy">YouTube visibility</label>
-        <select id="privacy" name="privacy">
-          <option value="public">Public</option>
-          <option value="unlisted">Unlisted</option>
-          <option value="private">Private</option>
-        </select>
-      </div>
+        <div class="field">
+          <label class="lbl" for="song_name">Song Name</label>
+          <input type="text" id="song_name" name="song_name" placeholder="e.g. Blinding Lights" required />
+          <p class="hint">Used by Cohere to write the YouTube title/description and by Gemini/Freepik for cover art.</p>
+        </div>
 
-      <div class="row">
-        <label for="client_secrets_path">YouTube OAuth client (another channel)</label>
-        <input type="text" id="client_secrets_path" name="client_secrets_path" placeholder="client_secrets.json" />
-        <p class="hint">
-          Default: <code>client_secrets.json</code> in the project folder. For a <strong>different channel</strong>,
-          create another <em>Desktop</em> OAuth client in Google Cloud, download the JSON, and either enter its path
-          or upload it below. Each file gets its own saved token under <code>assets/oauth/</code>.
-        </p>
-      </div>
+        <div class="field">
+          <label class="lbl">Audio Source</label>
+          <input type="hidden" id="source_type" name="source_type" value="youtube" />
+          <div class="segmented" role="tablist">
+            <button type="button" class="seg-btn active" data-src="youtube">YouTube Link</button>
+            <button type="button" class="seg-btn" data-src="upload">Upload Audio File</button>
+          </div>
+        </div>
 
-      <div class="row">
-        <label for="client_secrets_file">Upload OAuth JSON (optional)</label>
-        <input type="file" id="client_secrets_file" name="client_secrets_file" accept=".json,application/json" />
-        <p class="hint">If set, this overrides the path above. Sign in with the Google account that owns the target channel.</p>
-      </div>
+        <div class="field" id="row-yt">
+          <label class="lbl" for="youtube_url">YouTube URL</label>
+          <input type="url" id="youtube_url" name="youtube_url" placeholder="https://www.youtube.com/watch?v=…" />
+        </div>
 
-      <div class="row">
-        <label class="opt-inline">
+        <div class="field hidden" id="row-file">
+          <label class="lbl">Audio File</label>
+          <div id="audioDropzone" class="dropzone" tabindex="0">
+            <div id="audioDropLabel"><strong>Click to choose audio</strong> or drag &amp; drop here</div>
+            <p>MP3, WAV, M4A, FLAC, OGG, WebM (up to 500 MB)</p>
+            <input type="file" id="audio_file" name="audio_file" accept=".mp3,.wav,.m4a,.flac,.ogg,.webm,audio/*" hidden />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="privacy">YouTube Visibility</label>
+          <select id="privacy" name="privacy">
+            <option value="public">Public — Visible to everyone</option>
+            <option value="unlisted">Unlisted — Anyone with the link</option>
+            <option value="private">Private — Only your channel</option>
+          </select>
+        </div>
+
+        <details class="advanced">
+          <summary>
+            <span>Advanced: YouTube OAuth Channel Config</span>
+            <span style="color:var(--muted);font-size:0.78rem;">Optional</span>
+          </summary>
+
+          <div class="field">
+            <label class="lbl" for="client_secrets_path">OAuth Client JSON Path</label>
+            <input type="text" id="client_secrets_path" name="client_secrets_path" placeholder="client_secrets.json" />
+            <p class="hint">Defaults to <code>client_secrets.json</code> in the project root. Tokens save under <code>assets/oauth/</code>.</p>
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="client_secrets_file">Or Upload OAuth JSON</label>
+            <input type="file" id="client_secrets_file" name="client_secrets_file" accept=".json,application/json" />
+            <p class="hint">Overrides the path above when switching YouTube channels.</p>
+          </div>
+        </details>
+
+        <label class="toggle-row">
           <input type="checkbox" id="dry_run" name="dry_run" value="1" />
-          <span><strong>Dry run</strong> — build audio, captions, cover image, and video on disk, but <strong>do not upload</strong> to YouTube. OAuth client file is not required.</span>
+          <span>
+            <strong>Dry run mode</strong><br />
+            <span style="color:var(--muted);font-size:0.8rem;">Generate lofi audio, captions, cover image, and MP4 without uploading to YouTube.</span>
+          </span>
         </label>
-      </div>
 
-      <button type="submit" class="primary" id="btn">Run full pipeline</button>
-    </form>
+        <button type="submit" class="primary" id="btn">Run Full Pipeline</button>
+      </form>
 
-    <div class="card hidden" id="progress">
-      <span class="status-pill queued" id="pill">Queued</span>
-      <div id="log"></div>
-      <p id="result" class="hidden" style="margin-top:1rem;"></p>
+      <section class="card">
+        <div class="card-title">
+          <span>Pipeline Monitor</span>
+          <span class="status-pill idle" id="pill">Ready</span>
+        </div>
+
+        <div class="stepper" id="stepper">
+          <div class="step" data-step="audio"><span class="dot">1</span><span>Audio Download / Conversion</span></div>
+          <div class="step" data-step="lofi"><span class="dot">2</span><span>Lofi Audio Processing</span></div>
+          <div class="step" data-step="caption"><span class="dot">3</span><span>AI Captions &amp; Tags (Cohere)</span></div>
+          <div class="step" data-step="image"><span class="dot">4</span><span>Cover Art Generation</span></div>
+          <div class="step" data-step="video"><span class="dot">5</span><span>MP4 Video Rendering</span></div>
+          <div class="step" data-step="youtube"><span class="dot">6</span><span>YouTube Upload</span></div>
+        </div>
+
+        <div id="resultBanner" class="result-banner hidden"></div>
+        <div id="errorBanner" class="alert hidden"></div>
+
+        <div id="captionCard" class="preview-box hidden">
+          <p class="meta-title" id="metaTitle"></p>
+          <p class="meta-desc" id="metaDesc"></p>
+        </div>
+
+        <div id="mediaCard" class="preview-box hidden">
+          <img id="coverPreview" class="hidden" alt="Generated cover art" />
+          <video id="videoPreview" class="hidden" controls style="margin-top:10px;"></video>
+          <div style="margin-top:8px;">
+            <a id="downloadVideoLink" class="hidden" download="lofi_video.mp4" style="color:var(--accent-2);font-size:0.84rem;font-weight:600;text-decoration:none;">Download rendered MP4</a>
+          </div>
+        </div>
+
+        <div class="log-header">
+          <span>Live Logs</span>
+          <button type="button" id="copyLogBtn" class="copy-btn">Copy</button>
+        </div>
+        <pre id="log">Waiting to start a pipeline job…</pre>
+      </section>
     </div>
   </div>
 
   <script>
-    const f = document.getElementById("f");
+    const STEP_ORDER = ["audio", "lofi", "caption", "image", "video", "youtube"];
+    const form = document.getElementById("f");
+    const sourceInput = document.getElementById("source_type");
     const rowYt = document.getElementById("row-yt");
     const rowFile = document.getElementById("row-file");
-    const progress = document.getElementById("progress");
-    const logEl = document.getElementById("log");
-    const pill = document.getElementById("pill");
-    const result = document.getElementById("result");
-    const btn = document.getElementById("btn");
+    const audioFileInput = document.getElementById("audio_file");
+    const audioDropzone = document.getElementById("audioDropzone");
+    const audioDropLabel = document.getElementById("audioDropLabel");
     const dryRunCb = document.getElementById("dry_run");
+    const btn = document.getElementById("btn");
+    const pill = document.getElementById("pill");
+    const logEl = document.getElementById("log");
+    const formError = document.getElementById("formError");
+    const errorBanner = document.getElementById("errorBanner");
+    const resultBanner = document.getElementById("resultBanner");
+    const captionCard = document.getElementById("captionCard");
+    const metaTitle = document.getElementById("metaTitle");
+    const metaDesc = document.getElementById("metaDesc");
+    const mediaCard = document.getElementById("mediaCard");
+    const coverPreview = document.getElementById("coverPreview");
+    const videoPreview = document.getElementById("videoPreview");
+    const downloadVideoLink = document.getElementById("downloadVideoLink");
+    const copyLogBtn = document.getElementById("copyLogBtn");
 
-    dryRunCb.addEventListener("change", () => {
-      btn.textContent = dryRunCb.checked ? "Run pipeline (dry run)" : "Run full pipeline";
-    });
+    function showFormError(msg) {
+      formError.textContent = msg;
+      formError.classList.toggle("hidden", !msg);
+    }
 
-    document.querySelectorAll('input[name="source_type"]').forEach((r) => {
-      r.addEventListener("change", () => {
-        const u = document.querySelector('input[name="source_type"]:checked').value === "upload";
-        rowYt.classList.toggle("hidden", u);
-        rowFile.classList.toggle("hidden", !u);
+    document.querySelectorAll(".seg-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        const src = b.dataset.src;
+        sourceInput.value = src;
+        rowYt.classList.toggle("hidden", src !== "youtube");
+        rowFile.classList.toggle("hidden", src !== "upload");
+        showFormError("");
       });
     });
 
+    function updateAudioLabel(files) {
+      if (files && files[0]) {
+        const mb = (files[0].size / (1024 * 1024)).toFixed(1);
+        audioDropLabel.textContent = `Selected: ${files[0].name} (${mb} MB)`;
+      } else {
+        audioDropLabel.innerHTML = "<strong>Click to choose audio</strong> or drag &amp; drop here";
+      }
+    }
+
+    audioDropzone.addEventListener("click", () => audioFileInput.click());
+    audioDropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") audioFileInput.click();
+    });
+    audioFileInput.addEventListener("change", () => updateAudioLabel(audioFileInput.files));
+    audioDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      audioDropzone.classList.add("dragover");
+    });
+    audioDropzone.addEventListener("dragleave", () => audioDropzone.classList.remove("dragover"));
+    audioDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      audioDropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) {
+        audioFileInput.files = e.dataTransfer.files;
+        updateAudioLabel(e.dataTransfer.files);
+      }
+    });
+
+    dryRunCb.addEventListener("change", () => {
+      btn.textContent = dryRunCb.checked ? "Run Pipeline (Dry Run)" : "Run Full Pipeline";
+    });
+
+    copyLogBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(logEl.textContent);
+      copyLogBtn.textContent = "Copied";
+      setTimeout(() => { copyLogBtn.textContent = "Copy"; }, 1200);
+    });
+
     function setPill(status) {
-      pill.className = "status-pill " + (status || "queued");
-      pill.textContent = status || "queued";
+      pill.className = "status-pill " + (status || "idle");
+      pill.textContent = status || "ready";
+    }
+
+    function updateStepper(currentStep, status) {
+      const idx = STEP_ORDER.indexOf(currentStep);
+      document.querySelectorAll(".step").forEach((el, i) => {
+        el.className = "step";
+        const dot = el.querySelector(".dot");
+        dot.textContent = String(i + 1);
+
+        if (status === "done") {
+          if (currentStep === "skipped_youtube" && el.dataset.step === "youtube") {
+            el.classList.add("skipped");
+            dot.textContent = "–";
+          } else {
+            el.classList.add("done");
+            dot.textContent = "✓";
+          }
+          return;
+        }
+
+        if (idx === -1) return;
+        if (i < idx) {
+          el.classList.add("done");
+          dot.textContent = "✓";
+        } else if (i === idx) {
+          el.classList.add(status === "error" ? "error" : "active");
+          if (status === "error") dot.textContent = "!";
+        }
+      });
     }
 
     let pollTimer;
@@ -261,64 +698,108 @@
       const r = await fetch("/api/status/" + jobId);
       const j = await r.json();
       if (j.error && !j.status) {
-        logEl.textContent += "\n[api] " + j.error;
+        errorBanner.textContent = j.error;
+        errorBanner.classList.remove("hidden");
         setPill("error");
         btn.disabled = false;
         clearInterval(pollTimer);
         return;
       }
-      logEl.textContent = (j.logs || []).join("\n");
+
+      logEl.textContent = (j.logs || []).join("\n") || "Queued…";
       logEl.scrollTop = logEl.scrollHeight;
       setPill(j.status);
+      updateStepper(j.step, j.status);
+
+      if (j.caption_data) {
+        captionCard.classList.remove("hidden");
+        metaTitle.textContent = j.caption_data.title || "Generated Caption";
+        metaDesc.textContent = j.caption_data.description || "";
+      }
+
+      if (j.cover_url || j.video_preview_url) {
+        mediaCard.classList.remove("hidden");
+        if (j.cover_url && coverPreview.getAttribute("src") !== j.cover_url) {
+          coverPreview.src = j.cover_url;
+          coverPreview.classList.remove("hidden");
+        }
+        if (j.video_preview_url && videoPreview.getAttribute("src") !== j.video_preview_url) {
+          videoPreview.src = j.video_preview_url;
+          videoPreview.classList.remove("hidden");
+          downloadVideoLink.href = j.video_preview_url;
+          downloadVideoLink.classList.remove("hidden");
+        }
+      }
+
       if (j.status === "done") {
-        result.classList.remove("hidden");
-        if (j.dry_run && j.local_video_path) {
-          result.innerHTML =
-            '<strong>Dry run complete.</strong> Video saved on disk:<br><code style="font-size:0.85rem;word-break:break-all;">' +
-            j.local_video_path +
-            "</code><br><span class=\"hint\" style=\"display:inline-block;margin-top:0.5rem;\">Captions: <code>assets/captions/video_caption.json</code> · Cover: <code>assets/image/song_image.jpg</code></span>";
-        } else if (j.video_url) {
-          result.innerHTML = 'Uploaded: <a class="result" href="' + j.video_url + '" target="_blank" rel="noopener">' + j.video_url + "</a>";
+        resultBanner.innerHTML = "";
+        resultBanner.classList.remove("hidden");
+        if (j.video_url) {
+          const prefix = document.createTextNode("Uploaded to YouTube: ");
+          const a = document.createElement("a");
+          a.href = j.video_url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = j.video_url;
+          resultBanner.append(prefix, a);
+        } else if (j.dry_run && j.local_video_path) {
+          resultBanner.textContent = `Dry run complete! Saved to ${j.local_video_path}`;
         } else {
-          result.innerHTML = "<strong>Done.</strong>";
+          resultBanner.textContent = "Pipeline completed.";
         }
         btn.disabled = false;
         clearInterval(pollTimer);
       } else if (j.status === "error") {
-        result.classList.remove("hidden");
-        result.innerHTML = '<span style="color:var(--err)">' + (j.error || "Unknown error") + "</span>";
+        errorBanner.textContent = j.error || "Unknown error";
+        errorBanner.classList.remove("hidden");
         btn.disabled = false;
         clearInterval(pollTimer);
       }
     }
 
-    f.addEventListener("submit", async (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      result.classList.add("hidden");
-      result.innerHTML = "";
-      progress.classList.remove("hidden");
-      logEl.textContent = "";
-      setPill("queued");
-      btn.disabled = true;
+      showFormError("");
+      resultBanner.classList.add("hidden");
+      errorBanner.classList.add("hidden");
+      captionCard.classList.add("hidden");
+      mediaCard.classList.add("hidden");
+      coverPreview.classList.add("hidden");
+      videoPreview.classList.add("hidden");
+      downloadVideoLink.classList.add("hidden");
 
-      const fd = new FormData(f);
-      const src = fd.get("source_type");
-      if (src === "youtube") fd.delete("audio_file");
-      if (src === "upload") {
-        fd.delete("youtube_url");
-        const af = document.getElementById("audio_file").files[0];
-        if (!af) {
-          alert("Choose an audio file.");
-          btn.disabled = false;
-          return;
-        }
+      const songName = document.getElementById("song_name").value.trim();
+      const src = sourceInput.value;
+      const ytUrl = document.getElementById("youtube_url").value.trim();
+
+      if (!songName) {
+        showFormError("Please enter a song name.");
+        return;
       }
+      if (src === "youtube" && !ytUrl) {
+        showFormError("Please enter a YouTube URL or switch to Upload Audio File.");
+        return;
+      }
+      if (src === "upload" && !audioFileInput.files.length) {
+        showFormError("Please select an audio file to upload.");
+        return;
+      }
+
+      const fd = new FormData(form);
+      if (src === "youtube") fd.delete("audio_file");
+      if (src === "upload") fd.delete("youtube_url");
+
+      setPill("queued");
+      updateStepper("", "queued");
+      logEl.textContent = "Starting pipeline…";
+      btn.disabled = true;
 
       try {
         const res = await fetch("/api/start", { method: "POST", body: fd });
         const data = await res.json();
         if (!res.ok) {
-          logEl.textContent = data.error || res.statusText;
+          errorBanner.textContent = data.error || res.statusText;
+          errorBanner.classList.remove("hidden");
           setPill("error");
           btn.disabled = false;
           return;
@@ -326,7 +807,8 @@
         pollTimer = setInterval(() => poll(data.job_id), 1200);
         poll(data.job_id);
       } catch (err) {
-        logEl.textContent = String(err);
+        errorBanner.textContent = String(err);
+        errorBanner.classList.remove("hidden");
         setPill("error");
         btn.disabled = false;
       }
