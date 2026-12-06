@@ -14,4 +14,4 @@ COPY . .
 ENV PORT=8080
 EXPOSE 8080
 
-CMD ["python", "web_app.py"]
+CMD ["sh", "-c", "gunicorn web_app:app --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 8 --timeout 600"]
